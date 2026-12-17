@@ -41,6 +41,13 @@ Real Roblox Studio needs Windows or macOS, which the builder's container does no
 different agent or Pedro runs it on a desktop; the builder only prepares the place file and
 prompts. Results, negative ones included, go into `eval/results/`.
 
+## What Lune adds, and what it still doesn't model
+
+Checked in Lune 0.11.2 on 2026-12-17: references between saved objects survive save, a real
+`.rbxl` save and reload, and restore. Lune differs from Studio in at least two ways that matter
+here: its `Clone()` copies instances whose `Archivable` is false (Studio returns nil), and it has
+no Terrain voxels, so `CopyRegion` is only exercised by the mock.
+
 ## What the mock does not model
 
 - Real `Clone()` details. References between saved instances are re-linked for the properties

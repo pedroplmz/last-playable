@@ -52,8 +52,16 @@ python -m unittest discover -s prototypes/game001/tests
 An offline demo of the whole story (build, "delete the bad parts", diff, restore) runs the
 same way: `python3 prototypes/game001/eval/demo.py`.
 
-The tests run the exact chunk the agent would send to Studio, as Lua 5.1, against a mock of the
-Roblox instance API (`tests/mock_roblox.lua`). They prove the logic, not Roblox behaviour. What
+Two layers of tests run the exact chunk the agent would send to Studio:
+
+- `test_last_playable.py`: as Lua 5.1 (lupa) against a small mock of the Roblox instance API,
+  for fast logic and edge-case tests.
+- `test_lune_roundtrip.py`: inside [Lune](https://github.com/lune-org/lune) 0.11.2, whose
+  Roblox instance model (rbx-dom) is the one Rojo and Lune use to read and write real place
+  files. It also saves the game to a real `.rbxl` and reloads it before restoring. Set
+  `LUNE=/path/to/lune` or put `lune` on PATH; CI installs it with a checksum.
+
+Neither is Roblox Studio. What
 the mock does not model, and how the real comparison will run, is in `eval/README.md`.
 
 ## Contributing
