@@ -20,6 +20,14 @@ LastPlayable.KEEP = 20 -- checkpoints kept in total; the newest playable one is 
 local NEVER_COPY = { Terrain = true, Camera = true }
 local SCRIPT_CLASSES = { Script = true, LocalScript = true, ModuleScript = true }
 
+-- Reference properties fixed up after cloning. Roblox's Clone() only remaps references that
+-- stay inside one cloned subtree; a weld between two models, or an ObjectValue in
+-- ReplicatedStorage pointing at a Workspace model, would otherwise point at the old copy.
+LastPlayable.REF_PROPS = {
+	"Value", "Part0", "Part1", "Attachment0", "Attachment1", "PrimaryPart", "Adornee",
+	"SoundGroup",
+}
+
 local function service(game, name)
 	local ok, svc = pcall(function() return game:GetService(name) end)
 	if ok then return svc end
@@ -40,6 +48,41 @@ end
 
 local function waypoint(game, text)
 	pcall(function() game:GetService("ChangeHistoryService"):SetWaypoint(text) end)
+end
+
+-- Clone each instance, then point references between any of the originals at the matching
+-- copies. Returns the copies (nil where an instance is not Archivable), in input order.
+local function cloneTogether(originals)
+	local map = {}
+	local copies = {}
+	local function pair(orig, copy)
+		map[orig] = copy
+		local ok = orig:GetChildren()
+		local ck = copy:GetChildren()
+		local j = 1
+		for i = 1, #ok do
+			if ok[i].Archivable then
+				if ck[j] then pair(ok[i], ck[j]) end
+				j = j + 1
+			end
+		end
+	end
+	for i = 1, #originals do
+		local orig = originals[i]
+		local copy = nil
+		if orig.Archivable then copy = orig:Clone() end
+		copies[i] = copy
+		if copy then pair(orig, copy) end
+	end
+	for _, copy in pairs(map) do
+		for _, prop in ipairs(LastPlayable.REF_PROPS) do
+			local ok, target = pcall(function() return copy[prop] end)
+			if ok and target ~= nil and map[target] ~= nil and target ~= copy:FindFirstChild(prop) then
+				pcall(function() copy[prop] = map[target] end)
+			end
+		end
+	end
+	return copies
 end
 
 local function skipped(child, folder)
@@ -151,6 +194,7 @@ function LastPlayable.save(game, label)
 	cp:SetAttribute("CreatedAt", os.time())
 	cp:SetAttribute("Version", LastPlayable.VERSION)
 	local notCopied = {}
+	local originals, holders, labels = {}, {}, {}
 	for _, name in ipairs(LastPlayable.TRACKED) do
 		local svc = service(game, name)
 		if svc then
@@ -159,15 +203,10 @@ function LastPlayable.save(game, label)
 			holder.Parent = cp
 			local kids = svc:GetChildren()
 			for i = 1, #kids do
-				local child = kids[i]
-				if not skipped(child, folder) then
-					local copy = nil
-					if child.Archivable then copy = child:Clone() end
-					if copy then
-						copy.Parent = holder
-					else
-						notCopied[#notCopied + 1] = name .. "." .. child.Name
-					end
+				if not skipped(kids[i], folder) then
+					originals[#originals + 1] = kids[i]
+					holders[#originals] = holder
+					labels[#originals] = name .. "." .. kids[i].Name
 				end
 			end
 			if name == "Workspace" then
@@ -183,6 +222,10 @@ function LastPlayable.save(game, label)
 				end
 			end
 		end
+	end
+	local copies = cloneTogether(originals)
+	for i = 1, #originals do
+		if copies[i] then copies[i].Parent = holders[i] else notCopied[#notCopied + 1] = labels[i] end
 	end
 	local m = measure(checkpointRoots(cp), nil)
 	cp:SetAttribute("Instances", m.instances)
@@ -239,6 +282,7 @@ function LastPlayable.restore(game, id)
 	cp = find(game, target, false)
 	if cp == nil then return { error = "checkpoint " .. target .. " was pruned; raise KEEP" } end
 	local folder = store(game, false)
+	local stored, targets = {}, {}
 	for _, name in ipairs(LastPlayable.TRACKED) do
 		local svc = service(game, name)
 		local saved = cp:FindFirstChild(name)
@@ -250,10 +294,14 @@ function LastPlayable.restore(game, id)
 			end
 			local copies = saved:GetChildren()
 			for i = 1, #copies do
-				local copy = copies[i]:Clone()
-				if copy then copy.Parent = svc end
+				stored[#stored + 1] = copies[i]
+				targets[#stored] = svc
 			end
 		end
+	end
+	local fresh = cloneTogether(stored)
+	for i = 1, #stored do
+		if fresh[i] then fresh[i].Parent = targets[i] end
 	end
 	local region = cp:FindFirstChild("TerrainRegion")
 	local workspace = service(game, "Workspace")

@@ -43,8 +43,9 @@ prompts. Results, negative ones included, go into `eval/results/`.
 
 ## What the mock does not model
 
-- Real `Clone()` details: references between instances (ObjectValues, Motor6D, Welds pointing
-  outside the cloned subtree) and properties that do not survive cloning.
+- Real `Clone()` details. References between saved instances are re-linked for the properties
+  in `REF_PROPS` (Value, Part0/1, Attachment0/1, PrimaryPart, Adornee, SoundGroup); other
+  reference properties, and properties that do not survive cloning, are not modelled.
 - Terrain beyond a list of cells; `CopyRegion` limits on very large maps.
 - Script editor drafts in Team Create, and plugin-security restrictions on `execute_luau`.
 - Performance and place file size with large games.

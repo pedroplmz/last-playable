@@ -49,6 +49,9 @@ pip install lupa==2.6
 python -m unittest discover -s prototypes/game001/tests
 ```
 
+An offline demo of the whole story (build, "delete the bad parts", diff, restore) runs the
+same way: `python3 prototypes/game001/eval/demo.py`.
+
 The tests run the exact chunk the agent would send to Studio, as Lua 5.1, against a mock of the
 Roblox instance API (`tests/mock_roblox.lua`). They prove the logic, not Roblox behaviour. What
 the mock does not model, and how the real comparison will run, is in `eval/README.md`.

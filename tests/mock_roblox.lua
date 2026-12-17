@@ -3,6 +3,8 @@
 --   * Clone() returns nil when Archivable is false, and skips non-archivable descendants.
 --   * Destroy() detaches an instance and locks its Parent.
 --   * Setting Parent moves an instance; GetChildren() keeps insertion order.
+--   * Clone() remaps reference properties (Part0, Value, ...) that point inside the cloned
+--     subtree to the matching copy; references to anything outside stay as they were.
 -- It is not Roblox. Behaviour it does not model is listed in eval/README.md.
 
 local Mock = {}
@@ -13,7 +15,7 @@ local function new(className)
 	local inst = setmetatable({}, Instance_mt)
 	Props[inst] = {
 		Name = className, ClassName = className, Parent = nil, Archivable = true,
-		children = {}, attrs = {}, destroyed = false, cells = nil,
+		children = {}, attrs = {}, refs = {}, destroyed = false, cells = nil,
 	}
 	if className == "Script" or className == "LocalScript" or className == "ModuleScript" then
 		Props[inst].Source = ""
@@ -57,19 +59,33 @@ end
 function methods:SetAttribute(k, v) Props[self].attrs[k] = v end
 function methods:GetAttribute(k) return Props[self].attrs[k] end
 
-function methods:Clone()
-	local p = Props[self]
+local function copyTree(inst, map)
+	local p = Props[inst]
 	if not p.Archivable then return nil end
 	local copy = new(p.ClassName)
+	map[inst] = copy
 	local q = Props[copy]
 	q.Name = p.Name
 	q.Source = p.Source
 	q.Value = p.Value
 	q.cells = p.cells
 	for k, v in pairs(p.attrs) do q.attrs[k] = v end
+	for k, v in pairs(p.refs) do q.refs[k] = v end
 	for _, c in ipairs(p.children) do
-		local cc = c:Clone()
+		local cc = copyTree(c, map)
 		if cc then cc.Parent = copy end
+	end
+	return copy
+end
+
+function methods:Clone()
+	local map = {}
+	local copy = copyTree(self, map)
+	for _, c in pairs(map) do
+		local refs = Props[c].refs
+		for k, v in pairs(refs) do
+			if map[v] then refs[k] = map[v] end
+		end
 	end
 	return copy
 end
@@ -116,6 +132,7 @@ Instance_mt.__index = function(inst, key)
 	if key == "MaxExtents" then return { Min = "min", Max = "max" } end
 	if key == "Cells" then return p.cells end
 	if key == "Waypoints" then return p.waypoints end
+	if p.refs[key] ~= nil then return p.refs[key] end
 	if p[key] ~= nil then return p[key] end
 	return methods.FindFirstChild(inst, key) -- Roblox lets you index a child by name
 end
@@ -131,6 +148,8 @@ Instance_mt.__newindex = function(inst, key, value)
 		end
 	elseif key == "Cells" then
 		p.cells = value
+	elseif type(value) == "table" and Props[value] ~= nil then
+		p.refs[key] = value
 	else
 		p[key] = value
 	end
@@ -162,7 +181,22 @@ function Mock.game()
 	return game
 end
 
--- Deterministic text dump of a subtree, for equality checks in tests.
+local function path(x)
+	local parts = {}
+	while x ~= nil do
+		local p = Props[x]
+		if p.destroyed then return "<destroyed " .. p.Name .. ">" end
+		table.insert(parts, 1, p.Name)
+		x = p.Parent
+	end
+	if parts[1] ~= "Game" then return "<detached>" end
+	return table.concat(parts, ".")
+end
+Mock.path = path
+
+-- Deterministic text dump of a subtree, for equality checks in tests. References are shown
+-- as the full path of their target, so a restore that leaves a weld pointing at a dead or
+-- stored copy shows up as a difference.
 function Mock.dump(inst, skipName)
 	local lines = {}
 	local function walk(x, depth)
@@ -171,6 +205,10 @@ function Mock.dump(inst, skipName)
 		local line = string.rep("  ", depth) .. p.ClassName .. " " .. p.Name
 		if p.Source ~= nil then line = line .. " src=" .. p.Source end
 		if p.cells ~= nil then line = line .. " cells=" .. table.concat(p.cells, ",") end
+		local keys = {}
+		for k in pairs(p.refs) do keys[#keys + 1] = k end
+		table.sort(keys)
+		for _, k in ipairs(keys) do line = line .. " " .. k .. "->" .. path(p.refs[k]) end
 		lines[#lines + 1] = line
 		for _, c in ipairs(p.children) do walk(c, depth + 1) end
 	end

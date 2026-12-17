@@ -61,5 +61,7 @@ Luau chunk.
   ReplicatedStorage, ServerScriptService, ServerStorage, StarterGui, StarterPack,
   StarterPlayer, Teams and SoundService. Data stores, packages published elsewhere, place
   settings and unsaved Team Create script drafts are not covered.
+- Links between objects (welds, constraints, ObjectValues, PrimaryPart, Adornee, SoundGroup)
+  are re-linked on save and restore. Other reference properties may still point at old copies.
 - The 20 newest checkpoints are kept; the newest playable one is never removed. Each one makes
   the place file bigger.

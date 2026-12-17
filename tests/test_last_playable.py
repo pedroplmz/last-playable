@@ -177,6 +177,37 @@ class LastPlayableTest(unittest.TestCase):
         self.assertEqual(len(ids), 20)
         self.assertEqual(ids[0], "cp-0023")
 
+    def add_links(self):
+        """Links between top-level models and across services, as real games have."""
+        self.lua_exec("""
+            local ws = game:GetService("Workspace")
+            local car = Instance.new("Model"); car.Name = "Car"; car.Parent = ws
+            local body = Instance.new("Part"); body.Name = "Body"; body.Parent = car
+            car.PrimaryPart = body
+            local weld = Instance.new("WeldConstraint"); weld.Name = "ToPlatform"
+            weld.Part0 = body; weld.Part1 = ws.Map.Platform2; weld.Parent = car
+            local rs = game:GetService("ReplicatedStorage")
+            local ref = Instance.new("ObjectValue"); ref.Name = "SpawnCar"
+            ref.Value = car; ref.Parent = rs
+        """)
+
+    def test_links_between_parts_survive_a_restore(self):
+        self.add_links()
+        before = self.dump()
+        self.assertIn("Part1->Game.Workspace.Map.Platform2", before)
+        self.run_cmd("save")
+        self.wreck()
+        self.run_cmd("restore", "cp-0001")
+        self.assertEqual(self.dump(), before)
+
+    def test_saved_links_point_inside_the_checkpoint(self):
+        self.add_links()
+        self.run_cmd("save")
+        full = self.mock.dump(self.game, "__none__")
+        stored = [l for l in full.splitlines() if "ObjectValue SpawnCar" in l]
+        self.assertEqual(len(stored), 2)
+        self.assertIn(f"Value->Game.ServerStorage.{STORE}.cp-0001.Workspace.Car", stored[1])
+
     def test_errors_are_plain_messages(self):
         self.assertIn("no playable checkpoint", self.run_cmd("restore")["error"])
         self.assertIn("unknown checkpoint", self.run_cmd("restore", "cp-9999")["error"])
