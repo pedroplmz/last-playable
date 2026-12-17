@@ -1,4 +1,8 @@
-# GAME001 evaluation plan (not run yet)
+# GAME001 evaluation plan for last-playable (not run yet)
+
+Muse owns GAME001 research and the mechanic-verification pilot (research/game001/PILOT.md).
+This plan covers only the last-playable skill and reuses Muse's arms and matching rules.
+Creator failures for task selection: `creator-failures.md`.
 
 Nothing here has been measured. No superiority claim is made until this runs and a different
 agent than the builder checks the results.
@@ -8,7 +12,7 @@ agent than the builder checks the results.
 | Arm | Setup |
 |---|---|
 | A. Unmodified agent | Claude Code + official Roblox Studio plugin. Recovery uses Studio undo (Ctrl+Z) and File > Version History |
-| B. Strongest relevant alternative | Arm A plus the plugin's own advice followed: the agent publishes a version before big changes. (No product we found automates checkpoints; RoClicks' pipeline is the strongest skill pack but has no restore) |
+| B. Strongest relevant alternative | Arm A plus nonlooped/roblox-suite (Muse's choice of strongest existing skill, 2026-12-17), with the official plugin's advice followed: save a version before big changes. No product we found automates checkpoints |
 | C. last-playable | Arm A plus this skill |
 
 ## Scenarios (scripted prompts, same place file, 3 runs each)
