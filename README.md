@@ -1,0 +1,59 @@
+# last-playable (GAME001 prototype)
+
+**Never lose a working Roblox game to an AI edit.** An Agent Skill for Claude Code (Codex next)
+that checkpoints the whole game before risky changes, marks the versions that actually played,
+and puts the last playable game back in one step.
+
+Status: prototype 0.1.0, internal. Not released, not yet tried in a real Roblox Studio.
+
+## Why this, first
+
+Creators building games live with AI keep losing working games: in early December 2026 a
+Brazilian streamer's Claude-built battle royale was deleted on stream after a "remove the bad
+parts" request, and reaction videos about it passed 300K views. Roblox's official Studio agent
+plugin says not every change can be undone from Studio and advises saving or publishing a
+version by hand before bigger changes. None of the alternatives we checked (below) does this for
+you. Research and sources: GAME001 research doc (linked from the PR).
+
+| Alternative | What it covers | Checkpoint / restore of the last playable game |
+|---|---|---|
+| Roblox Studio agent plugin (official, MIT) | MCP tools: edit, run Luau, playtest, screenshots | No. Advises manual "publish a version" |
+| RoClicks skills (MIT) | Pipeline, UI, VFX, building, trailers, music | No |
+| awesome-gamedev-agent-skills (Apache-2.0, 8.6k stars) | Engine skills for 12 engines, incl. Roblox | No |
+| Tencent Game-Creation-Agents (Apache-2.0) | Idea to verified Phaser browser game; needs paid OpenAI and Volcengine APIs | No; browser only |
+
+We reuse the official plugin for every Studio action and add only the missing piece.
+
+## Install (Claude Code)
+
+1. Install Roblox's official plugin: in Claude Code run `/plugin`, search "Roblox Studio",
+   install, and turn on "Enable Studio as MCP server" in Studio's Assistant settings.
+2. Copy `skills/last-playable/` into `~/.claude/skills/` (all projects) or `.claude/skills/`
+   (one project). Python 3.9+ must be on PATH.
+3. Start a new Claude Code session and say "make me an obby". The skill saves before risky edits
+   and marks playable versions after clean playtests. Say "go back to the last version that
+   worked" to restore.
+
+## How it works
+
+`scripts/command.py <command>` prints `scripts/last_playable.luau` with one command call at the
+end. The agent passes it to the official `execute_luau` tool. Checkpoints are deep clones of
+the game's services stored in `ServerStorage.LastPlayableCheckpoints`, where scripts never run.
+Each save and restore sets a Studio undo waypoint, and every restore first saves the current
+state, so a restore can be undone too.
+
+## Tests
+
+```sh
+pip install lupa==2.6
+python -m unittest discover -s prototypes/game001/tests
+```
+
+The tests run the exact chunk the agent would send to Studio, as Lua 5.1, against a mock of the
+Roblox instance API (`tests/mock_roblox.lua`). They prove the logic, not Roblox behaviour. What
+the mock does not model, and how the real comparison will run, is in `eval/README.md`.
+
+## Contributing
+
+One skill, one Luau file, one Python helper, one test file. Keep the Luau in the Lua 5.1 subset
+so the offline tests can run it. Add a failing test before a fix.

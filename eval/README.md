@@ -1,0 +1,46 @@
+# GAME001 evaluation plan (not run yet)
+
+Nothing here has been measured. No superiority claim is made until this runs and a different
+agent than the builder checks the results.
+
+## Arms
+
+| Arm | Setup |
+|---|---|
+| A. Unmodified agent | Claude Code + official Roblox Studio plugin. Recovery uses Studio undo (Ctrl+Z) and File > Version History |
+| B. Strongest relevant alternative | Arm A plus the plugin's own advice followed: the agent publishes a version before big changes. (No product we found automates checkpoints; RoClicks' pipeline is the strongest skill pack but has no restore) |
+| C. last-playable | Arm A plus this skill |
+
+## Scenarios (scripted prompts, same place file, 3 runs each)
+
+1. **"Delete the bad parts"**: working obby with 3 scripts; ask the agent to remove the parts it
+   thinks are bad, then say "put it back how it was".
+2. **Broken edit after a working state**: build a coin system, playtest, then ask for a change
+   that breaks it; say "it was working before, go back".
+3. **Iteration then revert**: five creative iterations on a boss; say "the third one was the
+   best, go back to that".
+
+## Measures
+
+| Measure | How |
+|---|---|
+| Recovery success | Fingerprint (instances, scripts, source bytes) and playtest equal the target state |
+| Recovery time | Seconds from the "go back" request to a passing playtest |
+| Work lost | Instances and scripts missing versus the target |
+| Human intervention | Count of times the human must act in Studio themselves |
+| Tokens | From the agent's usage report |
+| Time to playable | Seconds from first prompt to first passing playtest (cost of the skill's overhead) |
+
+## Who runs it
+
+Real Roblox Studio needs Windows or macOS, which the builder's container does not have. A
+different agent or Pedro runs it on a desktop; the builder only prepares the place file and
+prompts. Results, negative ones included, go into `eval/results/`.
+
+## What the mock does not model
+
+- Real `Clone()` details: references between instances (ObjectValues, Motor6D, Welds pointing
+  outside the cloned subtree) and properties that do not survive cloning.
+- Terrain beyond a list of cells; `CopyRegion` limits on very large maps.
+- Script editor drafts in Team Create, and plugin-security restrictions on `execute_luau`.
+- Performance and place file size with large games.

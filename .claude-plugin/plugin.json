@@ -1,0 +1,7 @@
+{
+  "name": "last-playable",
+  "version": "0.1.0",
+  "description": "Never lose a working Roblox game to an AI edit: checkpoint before risky changes, mark what plays, restore the last playable game in one step.",
+  "license": "MIT",
+  "keywords": ["roblox", "roblox-studio", "game-dev", "checkpoint", "undo", "agent-skill"]
+}
