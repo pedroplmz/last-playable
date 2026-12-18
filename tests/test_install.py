@@ -84,6 +84,32 @@ class InstallTest(unittest.TestCase):
         self.assertFalse(self.skill(".agents/skills").exists())
         self.assertIn("codex: removed", out)
 
+    def test_update_leaves_local_additions_untouched(self):
+        run("--home", str(self.home))
+        dest = self.skill(".claude/skills")
+        script = dest / "scripts/last_playable.luau"
+        script.write_text("older release", encoding="utf-8")
+        note = dest / "scripts/my-playtest-notes.txt"
+        note.write_text("keep my notes", encoding="utf-8")
+
+        code, out = run("--home", str(self.home))
+
+        self.assertEqual(code, 1, out)
+        self.assertEqual(note.read_text(encoding="utf-8"), "keep my notes")
+        self.assertEqual(script.read_text(encoding="utf-8"), "older release")
+
+    def test_uninstall_leaves_local_additions_untouched(self):
+        run("--home", str(self.home))
+        dest = self.skill(".claude/skills")
+        note = dest / "playtest-notes.txt"
+        note.write_text("keep my notes", encoding="utf-8")
+
+        code, out = run("--home", str(self.home), "--uninstall")
+
+        self.assertEqual(code, 1, out)
+        self.assertEqual(note.read_text(encoding="utf-8"), "keep my notes")
+        self.assertTrue((dest / "SKILL.md").is_file())
+
     def test_installed_skill_still_produces_a_chunk(self):
         run("--home", str(self.home))
         scripts = self.skill(".claude/skills") / "scripts"

@@ -40,13 +40,29 @@ def same(dest):
                for f in FILES)
 
 
+def managed_layout(dest):
+    """Refuse whole-directory removal if anything is outside the installer layout."""
+    files = {Path(f) for f in FILES}
+    dirs = {parent for f in files for parent in f.parents}
+    for item in dest.rglob("*"):
+        rel = item.relative_to(dest)
+        if item.is_symlink() or not ((rel in files and item.is_file()) or
+                                     (rel in dirs and item.is_dir())):
+            return False
+    return True
+
+
 def install(dest, force=False):
+    if dest.is_symlink() or (dest.exists() and not dest.is_dir()):
+        return "skipped", f"{dest} is not a regular directory; left alone"
     if dest.exists() and not is_ours(dest) and not force:
         return "skipped", f"{dest} exists and is not last-playable; use --force to replace it"
     if dest.exists() and same(dest):
         return "unchanged", str(dest)
     existed = dest.exists()
     if existed:
+        if not force and not managed_layout(dest):
+            return "skipped", f"{dest} contains unmanaged files; move them aside to update"
         shutil.rmtree(dest)
     for f in FILES:
         (dest / f).parent.mkdir(parents=True, exist_ok=True)
@@ -55,10 +71,14 @@ def install(dest, force=False):
 
 
 def uninstall(dest):
+    if dest.is_symlink() or (dest.exists() and not dest.is_dir()):
+        return "skipped", f"{dest} is not a regular directory; left alone"
     if not dest.exists():
         return "absent", str(dest)
     if not is_ours(dest):
         return "skipped", f"{dest} is not last-playable; left alone"
+    if not managed_layout(dest):
+        return "skipped", f"{dest} contains unmanaged files; move them aside to uninstall"
     shutil.rmtree(dest)
     return "removed", str(dest)
 
@@ -68,7 +88,7 @@ def main(argv=None):
     parser.add_argument("--agent", choices=["claude", "codex", "both"], default="claude")
     parser.add_argument("--project", help="install into this project only, not for all projects")
     parser.add_argument("--uninstall", action="store_true")
-    parser.add_argument("--force", action="store_true", help="replace a different skill of the same name")
+    parser.add_argument("--force", action="store_true", help="replace the entire existing skill directory when installing, including local additions")
     parser.add_argument("--home", help=argparse.SUPPRESS)  # for tests
     args = parser.parse_args(argv)
     base = Path(args.project).resolve() if args.project else Path(args.home or Path.home())
