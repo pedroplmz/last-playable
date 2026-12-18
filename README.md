@@ -24,15 +24,21 @@ you. Research and sources: GAME001 research doc (linked from the PR).
 
 We reuse the official plugin for every Studio action and add only the missing piece.
 
-## Install (Claude Code)
+## Install
 
-1. Install Roblox's official plugin: in Claude Code run `/plugin`, search "Roblox Studio",
-   install, and turn on "Enable Studio as MCP server" in Studio's Assistant settings.
-2. Copy `skills/last-playable/` into `~/.claude/skills/` (all projects) or `.claude/skills/`
-   (one project). Python 3.9+ must be on PATH.
-3. Start a new Claude Code session and say "make me an obby". The skill saves before risky edits
+1. Install Roblox's official plugin in your agent. In Claude Code, run `/plugin`, search for
+   "Roblox Studio" and install it. For Codex, run
+   `codex plugin marketplace add Roblox/roblox-studio-agent-plugin`. Then turn on
+   "Enable Studio as MCP server" in Studio's Assistant settings.
+2. From this folder, run `python3 install.py` for Claude Code, `python3 install.py --agent codex`
+   for Codex, or `--agent both`. Add `--project <your game folder>` to install for one project
+   only. `python3 install.py --uninstall` removes it. Python 3.9+ must be on PATH.
+3. Start a new agent session and say "make me an obby". The skill saves before risky edits
    and marks playable versions after clean playtests. Say "go back to the last version that
    worked" to restore.
+
+The Codex path follows OpenAI's skill docs (`~/.agents/skills`) and has not been tried with
+Codex yet.
 
 ## How it works
 

@@ -41,7 +41,7 @@ local function dump(game)
 		if x.Name == "LastPlayableCheckpoints" then return end
 		local line = string.rep("  ", depth) .. x.ClassName .. " " .. x.Name
 		if x:IsA("LuaSourceContainer") then line ..= " src=" .. x.Source end
-		for _, prop in { "Part0", "Part1", "PrimaryPart", "Value" } do
+		for _, prop in { "Part0", "Part1", "PrimaryPart", "Value", "Attachment0", "Attachment1" } do
 			local ok, v = pcall(function() return x[prop] end)
 			if ok and typeof(v) == "Instance" then line ..= " " .. prop .. "->" .. pathOf(v) end
 		end
@@ -63,6 +63,12 @@ local body = Instance.new("Part"); body.Name = "Body"; body.Parent = car
 car.PrimaryPart = body
 local weld = Instance.new("WeldConstraint"); weld.Name = "ToPlatform"
 weld.Part0 = body; weld.Part1 = map.Platform2; weld.Parent = car
+local a0 = Instance.new("Attachment"); a0.Name = "A0"; a0.Parent = body
+local a1 = Instance.new("Attachment"); a1.Name = "A1"; a1.Parent = map.Platform4
+local rope = Instance.new("RopeConstraint"); rope.Name = "Tow"
+rope.Attachment0 = a0; rope.Attachment1 = a1; rope.Parent = car
+local motor = Instance.new("Motor6D"); motor.Name = "Spin"
+motor.Part0 = body; motor.Part1 = map.Platform5; motor.Parent = car
 local sss = game:GetService("ServerScriptService")
 local s = Instance.new("Script"); s.Name = "RoundManager"; s.Source = "print('round')"; s.Parent = sss
 local rs = game:GetService("ReplicatedStorage")
@@ -100,6 +106,9 @@ check("restored game equals the original, links included", after == before,
 check("weld points at the live platform",
 	game:GetService("Workspace").Car.ToPlatform.Part1 == game:GetService("Workspace").Map.Platform2)
 
+local live = game:GetService("Workspace")
+check("rope and motor point at live objects",
+	live.Car.Tow.Attachment1 == live.Map.Platform4.A1 and live.Car.Spin.Part1 == live.Map.Platform5)
 local undo = run(game, "restore-bad")
 check("unknown id is a plain error", undo.error ~= nil)
 

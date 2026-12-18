@@ -23,9 +23,21 @@ local SCRIPT_CLASSES = { Script = true, LocalScript = true, ModuleScript = true 
 -- Reference properties fixed up after cloning. Roblox's Clone() only remaps references that
 -- stay inside one cloned subtree; a weld between two models, or an ObjectValue in
 -- ReplicatedStorage pointing at a Workspace model, would otherwise point at the old copy.
+-- Checked by class, so a game with 50,000 parts doesn't pay for failed property reads.
 LastPlayable.REF_PROPS = {
-	"Value", "Part0", "Part1", "Attachment0", "Attachment1", "PrimaryPart", "Adornee",
-	"SoundGroup",
+	{ "ObjectValue", { "Value" } },
+	{ "JointInstance", { "Part0", "Part1" } },
+	{ "WeldConstraint", { "Part0", "Part1" } },
+	{ "NoCollisionConstraint", { "Part0", "Part1" } },
+	{ "Constraint", { "Attachment0", "Attachment1" } },
+	{ "Beam", { "Attachment0", "Attachment1" } },
+	{ "Trail", { "Attachment0", "Attachment1" } },
+	{ "Model", { "PrimaryPart" } },
+	{ "GuiBase3d", { "Adornee" } },
+	{ "SurfaceGuiBase", { "Adornee" } },
+	{ "BillboardGui", { "Adornee" } },
+	{ "Highlight", { "Adornee" } },
+	{ "Sound", { "SoundGroup" } },
 }
 
 local function service(game, name)
@@ -75,10 +87,14 @@ local function cloneTogether(originals)
 		if copy then pair(orig, copy) end
 	end
 	for _, copy in pairs(map) do
-		for _, prop in ipairs(LastPlayable.REF_PROPS) do
-			local ok, target = pcall(function() return copy[prop] end)
-			if ok and target ~= nil and map[target] ~= nil and target ~= copy:FindFirstChild(prop) then
-				pcall(function() copy[prop] = map[target] end)
+		for _, rule in ipairs(LastPlayable.REF_PROPS) do
+			if copy:IsA(rule[1]) then
+				for _, prop in ipairs(rule[2]) do
+					local ok, target = pcall(function() return copy[prop] end)
+					if ok and target ~= nil and map[target] ~= nil then
+						pcall(function() copy[prop] = map[target] end)
+					end
+				end
 			end
 		end
 	end

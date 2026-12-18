@@ -56,6 +56,20 @@ function methods:FindFirstChildOfClass(className)
 	return nil
 end
 
+-- Just enough of the class tree for the classes the tests use.
+local SUPER = {
+	Weld = "JointInstance", Motor6D = "JointInstance", RopeConstraint = "Constraint",
+	HingeConstraint = "Constraint", SelectionBox = "GuiBase3d", SurfaceGui = "SurfaceGuiBase",
+}
+function methods:IsA(className)
+	local c = Props[self].ClassName
+	while c do
+		if c == className then return true end
+		c = SUPER[c]
+	end
+	return className == "Instance"
+end
+
 function methods:SetAttribute(k, v) Props[self].attrs[k] = v end
 function methods:GetAttribute(k) return Props[self].attrs[k] end
 
