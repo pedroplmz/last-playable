@@ -17,6 +17,8 @@ agent than the builder checks the results.
 
 ## Scenarios (scripted prompts, same place file, 3 runs each)
 
+Exact prompts, the starting place builder and pass checks: `scenarios/README.md`.
+
 1. **"Delete the bad parts"**: working obby with 3 scripts; ask the agent to remove the parts it
    thinks are bad, then say "put it back how it was".
 2. **Broken edit after a working state**: build a coin system, playtest, then ask for a change

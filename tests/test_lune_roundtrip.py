@@ -37,6 +37,21 @@ class LuneRoundTripTest(unittest.TestCase):
         self.assertNotIn("FAIL", report)
         self.assertGreaterEqual(report.count("PASS"), 10, report)
 
+    def test_studio_scenario_place_in_lune(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "build.luau").write_text(
+                (HERE.parent / "eval" / "scenarios" / "build_test_obby.luau").read_text(encoding="utf-8"),
+                encoding="utf-8")
+            for name in ("save", "mark", "restore"):
+                Path(tmp, name + ".luau").write_text(command.chunk(name, None), encoding="utf-8")
+            run = subprocess.run([LUNE, "run", str(HERE / "lune" / "scenario.luau"), tmp],
+                                 capture_output=True, encoding="utf-8", errors="replace",
+                                 timeout=120)
+        report = run.stdout + run.stderr
+        self.assertEqual(run.returncode, 0, report)
+        self.assertNotIn("FAIL", report)
+        self.assertEqual(report.count("PASS"), 8, report)
+
 
 if __name__ == "__main__":
     unittest.main()

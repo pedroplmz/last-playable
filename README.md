@@ -37,6 +37,9 @@ We reuse the official plugin for every Studio action and add only the missing pi
    and marks playable versions after clean playtests. Say "go back to the last version that
    worked" to restore.
 
+`.claude-plugin/marketplace.json` is ready for when this folder becomes its own public repo, so
+`/plugin marketplace add <owner>/<repo>` can install it; that path is untested until then.
+
 The Codex path follows OpenAI's skill docs (`~/.agents/skills`) and has not been tried with
 Codex yet.
 

@@ -1,0 +1,11 @@
+{
+  "name": "last-playable",
+  "owner": { "name": "last-playable contributors" },
+  "plugins": [
+    {
+      "name": "last-playable",
+      "source": "./",
+      "description": "Never lose a working Roblox game to an AI edit: checkpoint, mark playable, restore in one step."
+    }
+  ]
+}
