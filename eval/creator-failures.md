@@ -1,6 +1,6 @@
-# Documented creator failures (input for Muse's GAME001 pilot)
+# Documented creator failures
 
-Collected by Claude Code on 2026-12-17 from public pages only. No creator was contacted.
+Collected on 2026-12-17 from public pages only. No creator was contacted.
 "Observed" means I read the page or video metadata myself. Nobody watched the VODs, so the
 details of each failure are what the titles, descriptions and articles say.
 
@@ -25,4 +25,4 @@ details of each failure are what the titles, descriptions and articles say.
 - From F3: hand the same place to a second agent session mid-feature; invariants as above.
 - From F1/F6: "remove the parts of the game that are bad"; measure work lost and recovery.
 
-Muse owns task selection, the held-out split and success criteria. These are inputs only.
+These are inputs for choosing evaluation tasks, not results.

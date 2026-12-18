@@ -5,7 +5,7 @@ Runs the exact Luau chunks the agent would send to Roblox Studio, against the mo
 API used by the tests (tests/mock_roblox.lua). It shows the workflow, not real Studio.
 
     pip install lupa==2.6
-    python3 prototypes/game001/eval/demo.py
+    python3 eval/demo.py
 """
 import json
 from pathlib import Path

@@ -1,10 +1,10 @@
-# last-playable (GAME001 prototype)
+# last-playable
 
 **Never lose a working Roblox game to an AI edit.** An Agent Skill for Claude Code (Codex next)
 that checkpoints the whole game before risky changes, marks the versions that actually played,
 and puts the last playable game back in one step.
 
-Status: prototype 0.1.0, internal. Not released, not yet tried in a real Roblox Studio.
+Status: prototype 0.1.0. Tested offline (mock and Lune); not yet tried in a real Roblox Studio session.
 
 ## Why this, first
 
@@ -13,7 +13,7 @@ Brazilian streamer's Claude-built battle royale was deleted on stream after a "r
 parts" request, and reaction videos about it passed 300K views. Roblox's official Studio agent
 plugin says not every change can be undone from Studio and advises saving or publishing a
 version by hand before bigger changes. None of the alternatives we checked (below) does this for
-you. Research and sources: GAME001 research doc (linked from the PR).
+you. Sources: `eval/creator-failures.md`.
 
 | Alternative | What it covers | Checkpoint / restore of the last playable game |
 |---|---|---|
@@ -30,7 +30,7 @@ We reuse the official plugin for every Studio action and add only the missing pi
    "Roblox Studio" and install it. For Codex, run
    `codex plugin marketplace add Roblox/roblox-studio-agent-plugin`. Then turn on
    "Enable Studio as MCP server" in Studio's Assistant settings.
-2. From this folder, run `python3 install.py` for Claude Code, `python3 install.py --agent codex`
+2. From a clone of this repository, run `python3 install.py` for Claude Code, `python3 install.py --agent codex`
    for Codex, or `--agent both`. Add `--project <your game folder>` to install for one project
    only. `python3 install.py --uninstall` removes it. Python 3.9+ must be on PATH.
 3. Start a new agent session and say "make me an obby". The skill saves before risky edits
@@ -55,11 +55,11 @@ state, so a restore can be undone too.
 
 ```sh
 pip install lupa==2.6
-python -m unittest discover -s prototypes/game001/tests
+python -m unittest discover -s tests
 ```
 
 An offline demo of the whole story (build, "delete the bad parts", diff, restore) runs the
-same way: `python3 prototypes/game001/eval/demo.py`.
+same way: `python3 eval/demo.py`.
 
 Two layers of tests run the exact chunk the agent would send to Studio:
 

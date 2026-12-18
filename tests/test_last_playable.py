@@ -4,7 +4,7 @@ The Luau module is executed as Lua 5.1 through lupa (pip install lupa). The exac
 that command.py prints for execute_luau is what runs here. Without lupa the suite is
 skipped with a reason; .github/workflows/game001.yml installs it so CI always runs it.
 
-    python -m unittest discover -s prototypes/game001/tests
+    python -m unittest discover -s tests
 """
 import json
 from pathlib import Path

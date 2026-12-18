@@ -1,6 +1,6 @@
 # Studio runbook for the last-playable comparison
 
-For whoever runs the test (Pedro or Muse, never the builder). About 90 minutes for one run
+For whoever runs the test (never the person or agent who built the change). About 90 minutes for one run
 of each scenario in each arm. No spending: Roblox Studio is free and the agent uses your
 existing plan. Write results into `results-template.csv` (copy it first).
 

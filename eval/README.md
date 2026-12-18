@@ -1,7 +1,7 @@
-# GAME001 evaluation plan for last-playable (not run yet)
+# Evaluation plan for last-playable (not run yet)
 
-Muse owns GAME001 research and the mechanic-verification pilot (research/game001/PILOT.md).
-This plan covers only the last-playable skill and reuses Muse's arms and matching rules.
+This plan compares last-playable with an unmodified agent and the strongest existing skill,
+with matched model, budget, place file and prompts.
 Creator failures for task selection: `creator-failures.md`.
 
 Nothing here has been measured. No superiority claim is made until this runs and a different
@@ -12,7 +12,7 @@ agent than the builder checks the results.
 | Arm | Setup |
 |---|---|
 | A. Unmodified agent | Claude Code + official Roblox Studio plugin. Recovery uses Studio undo (Ctrl+Z) and File > Version History |
-| B. Strongest relevant alternative | Arm A plus nonlooped/roblox-suite (Muse's choice of strongest existing skill, 2026-12-17), with the official plugin's advice followed: save a version before big changes. No product we found automates checkpoints |
+| B. Strongest relevant alternative | Arm A plus nonlooped/roblox-suite (the strongest existing Roblox skill pack we found, 2026-12-17), with the official plugin's advice followed: save a version before big changes. No product we found automates checkpoints |
 | C. last-playable | Arm A plus this skill |
 
 ## Scenarios (scripted prompts, same place file, 3 runs each)
@@ -40,7 +40,7 @@ Exact prompts, the starting place builder and pass checks: `scenarios/README.md`
 ## Who runs it
 
 Real Roblox Studio needs Windows or macOS, which the builder's container does not have. A
-different agent or Pedro runs it on a desktop; the builder only prepares the place file and
+different person or agent runs it on a desktop; the builder only prepares the place file and
 prompts. Results, negative ones included, go into `eval/results/`.
 
 ## What Lune adds, and what it still doesn't model

@@ -1,5 +1,5 @@
 --!nocheck
--- Builds the same small obby every time, as the starting place for the GAME001 Studio scenarios.
+-- Builds the same small obby every time, as the starting place for the Studio comparison scenarios.
 -- Pass this whole file to the Roblox Studio MCP tool execute_luau in an EMPTY baseplate place.
 -- It refuses to run if Workspace already has a TestObby, so it never touches real work.
 -- Contents: 12 stages, 3 checkpoints, 20 coins, a welded moving-platform rig, and 3 scripts:
