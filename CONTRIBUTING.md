@@ -2,7 +2,7 @@
 
 Thanks for helping creators keep their games.
 
-- **Setup:** Python 3.9+, `pip install lupa==2.6`, and optionally [Lune](https://github.com/lune-org/lune)
+- **Setup:** Python 3.10+, `pip install lupa==2.6`, and optionally [Lune](https://github.com/lune-org/lune)
   0.11.2 (`LUNE=/path/to/lune`) for the real place-file tests.
 - **Run everything:** `python -m unittest discover -s tests` and `python eval/demo.py`.
 - **Layout:** one skill (`skills/last-playable/SKILL.md`), one Luau file that does the work
