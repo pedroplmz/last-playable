@@ -10,7 +10,7 @@
 
 The chunk is last_playable.luau with its final `return` replaced by one command call,
 so the whole capability is a single file that needs no Studio plugin of its own.
-Standard library only; Python 3.9+.
+Standard library only; Python 3.10+.
 """
 from pathlib import Path
 import sys

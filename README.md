@@ -34,7 +34,7 @@ We reuse the official plugin for every Studio action and add only the missing pi
    for Codex, or `--agent both`. Add `--project <your game folder>` to install for one project
    only. `python3 install.py --uninstall` removes it. If you added files to the installed skill
    folder, move them somewhere safe before updating or removing it. An install with `--force`
-   replaces the entire folder. Python 3.9+ must be on PATH.
+   replaces the entire folder. Python 3.10+ must be on PATH.
 3. Start a new agent session and say "make me an obby". The skill saves before risky edits
    and marks playable versions after clean playtests. Say "go back to the last version that
    worked" to restore.

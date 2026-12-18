@@ -8,7 +8,7 @@
 
 Claude Code reads skills from ~/.claude/skills (or <project>/.claude/skills). Codex reads them
 from ~/.agents/skills (or <project>/.agents/skills). The skill also needs Roblox's official
-Studio plugin; see README.md. Standard library only; Python 3.9+.
+Studio plugin; see README.md. Standard library only; Python 3.10+.
 """
 import argparse
 import filecmp
