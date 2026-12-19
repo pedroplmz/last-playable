@@ -5,9 +5,11 @@ description: Use when building or editing a Roblox game in Roblox Studio through
 
 # Last playable
 
-Keep a working copy of the game you can always go back to. Roblox Studio cannot undo every
-change an agent makes, and creators have lost whole games to one "delete the bad parts" request.
-This skill makes that recoverable in one step.
+Keep a working copy of the game to go back to. Roblox Studio cannot undo every change an agent
+makes, and creators have lost whole games to one "delete the bad parts" request. This skill
+aims to make that recoverable in one step. It has been tested offline, not yet in real Studio:
+never promise the creator that nothing can be lost. Say what a checkpoint covers (Limits,
+below) and suggest they also save or publish a version in Studio before big changes.
 
 You need the official Roblox Studio MCP server (the "Roblox Studio" plugin, with "Enable Studio
 as MCP server" turned on). Every command below prints a Luau chunk. Pass that chunk **unchanged**
