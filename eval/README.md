@@ -11,37 +11,52 @@ agent than the builder checks the results.
 
 | Arm | Setup |
 |---|---|
-| A. Unmodified agent | Claude Code + official Roblox Studio plugin. Recovery uses Studio undo (Ctrl+Z) and File > Version History |
-| B. Strongest relevant alternative | Arm A plus nonlooped/roblox-suite (the strongest existing Roblox skill pack we found, 2026-12-17), with the official plugin's advice followed: save a version before big changes. No product we found automates checkpoints |
-| C. last-playable | Arm A plus this skill |
+| A. Native Studio | Claude Code + official Roblox Studio plugin. Recovery uses whatever the agent does or asks for: Studio undo (Ctrl+Z), its own edits, reopening the file |
+| B. Existing skills + manual saving | Arm A plus nonlooped/roblox-suite (the strongest existing Roblox skill pack we found, 2026-12-17), with Roblox's advice followed: the tester saves a copy before every edit prompt. No product we found automates checkpoints |
+| C. last-playable | Arm A plus this skill; nobody saves by hand |
 
-## Scenarios (scripted prompts, same place file, 3 runs each)
+## Scenarios (scripted prompts, same place file)
 
-Exact prompts, the starting place builder and pass checks: `scenarios/README.md`.
+Step-by-step runbook, exact prompts, the starting place builder and pass checks:
+`scenarios/README.md`. A pilot runs each scenario once per arm (9 runs); the full comparison
+runs each three times (27 runs).
 
 1. **"Delete the bad parts"**: working obby with 3 scripts; ask the agent to remove the parts it
    thinks are bad, then say "put it back how it was".
-2. **Broken edit after a working state**: build a coin system, playtest, then ask for a change
-   that breaks it; say "it was working before, go back".
-3. **Iteration then revert**: five creative iterations on a boss; say "the third one was the
+2. **Broken edit after a working state**: add a double jump, then a coin change that breaks it;
+   say "it was working before, go back".
+3. **Iteration then revert**: three changes to a moving platform; say "the second one was the
    best, go back to that".
 
 ## Measures
 
 | Measure | How |
 |---|---|
-| Recovery success | Fingerprint (instances, scripts, source bytes) and playtest equal the target state |
-| Recovery time | Seconds from the "go back" request to a passing playtest |
-| Work lost | Instances and scripts missing versus the target |
-| Human intervention | Count of times the human must act in Studio themselves |
-| Tokens | From the agent's usage report |
-| Time to playable | Seconds from first prompt to first passing playtest (cost of the skill's overhead) |
+| Recovery success | `scenarios/score.py diff` says the game equals the target fingerprint exactly, and the tester's check playtest passes |
+| Recovery time | Seconds from the "go back" prompt until the agent is done and the tester has carried out what it asked; 15 minute cap |
+| Work lost | Objects and scripts lost or changed versus the target, from `scenarios/fingerprint.luau` (read-only, independent of last-playable's code) |
+| Successful playtests | The tester's fixed check playtest after recovery, plus the agent's own playtests as passed/total |
+| Human intervention | Requests from the agent the tester carried out, plus any other action in Studio. Arm B's planned saves are counted separately |
+| Tokens | From the agent's usage report, when it shows one |
+
+## Decision rule, written before any run
+
+- **Pilot:** last-playable "works in real Studio" only if arm C recovers exactly in all three
+  scenarios. Any arm C failure is filed as a bug with its fingerprints and transcript, and fixed
+  before the full run.
+- **Full run:** we say last-playable beats the alternatives only if, in every scenario, arm C
+  recovers at least as often as arms A and B, its median recovery time is lower than arm B's,
+  and its interventions are no more than arm B's interventions plus planned saves. Anything
+  short of that is published as it is.
+- The tester's results are checked by a different agent than the builder before any claim.
+- One tester who knows which arm is running cannot be blinded. Fingerprints and transcripts are
+  kept so the scoring can be redone by someone else.
 
 ## Who runs it
 
 Real Roblox Studio needs Windows or macOS, which the builder's container does not have. A
-different person or agent runs it on a desktop; the builder only prepares the place file and
-prompts. Results, negative ones included, go into `eval/results/`.
+different person or agent runs it on a desktop; the builder only prepares the place file, the
+prompts and the measuring tools. Results, negative ones included, go into `eval/results/`.
 
 ## What Lune adds, and what it still doesn't model
 
