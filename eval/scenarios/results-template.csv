@@ -1,1 +1,1 @@
-date,tester,arm,scenario,model,pass,recover_minutes,objects_lost,scripts_lost,interventions,tokens,notes
+date,tester,arm,scenario,run,model,studio_version,recovered,recover_seconds,objects_lost,objects_changed,objects_added,scripts_lost,scripts_changed,verify_playtest,agent_playtests,interventions,planned_saves,tokens,notes

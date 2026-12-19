@@ -1,10 +1,23 @@
 # last-playable
 
-**Never lose a working Roblox game to an AI edit.** An Agent Skill for Claude Code (Codex next)
-that checkpoints the whole game before risky changes, marks the versions that actually played,
-and puts the last playable game back in one step.
+**Get back the last version of your Roblox game that played, after an AI edit breaks it.** An
+Agent Skill for Claude Code (Codex next) that checkpoints the game before risky changes, marks
+the versions that actually played, and is built to put the last playable game back in one step.
 
-Status: prototype 0.1.0. Tested offline (mock and Lune); not yet tried in a real Roblox Studio session.
+Status: prototype 0.1.0. **Not yet tried in a real Roblox Studio session.**
+
+What is verified, and where:
+
+- Verified offline only: save, mark, diff and restore pass automated tests against a small mock
+  of Roblox's instance API and inside [Lune](https://github.com/lune-org/lune), which reads and
+  writes real place files. Both run in CI on every change.
+- Not verified: real Studio `Clone()` behaviour, Terrain, object references outside a fixed
+  list, plugin security limits on `execute_luau`, large games, and what happens when a restore
+  itself fails part way. Any of these could lose work.
+- Not covered by design: data stores, packages, place settings and unsaved Team Create drafts.
+
+Until the Studio comparison in `eval/` has run, treat last-playable as an extra safety net, not
+a guarantee. Keep saving or publishing versions in Studio as Roblox advises.
 
 ## Why this, first
 
