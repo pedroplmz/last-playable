@@ -1,7 +1,7 @@
 {
   "name": "last-playable",
   "version": "0.1.0",
-  "description": "Never lose a working Roblox game to an AI edit: checkpoint before risky changes, mark what plays, restore the last playable game in one step.",
+  "description": "Experimental: checkpoint a Roblox game before risky AI edits, mark what plays, restore the last playable version. Not yet tested in live Roblox Studio.",
   "license": "MIT",
   "keywords": ["roblox", "roblox-studio", "game-dev", "checkpoint", "undo", "agent-skill"]
 }
