@@ -2,7 +2,7 @@
 
 An experiment: save a Roblox game before an AI agent changes it, mark the versions that actually played, and go back to the last good one.
 
-**Not ready to rely on.** It passes offline tests against a mock and against real `.rbxl` files in [Lune](https://github.com/lune-org/lune). It has not been tried in a live Roblox Studio session. Keep saving versions in Studio.
+**Not ready to rely on.** It passes offline tests, including saving and reopening real `.rbxl` files with [Lune](https://github.com/lune-org/lune). It has not been tried in a live Roblox Studio session. Keep saving versions in Studio.
 
 ## How it works
 
@@ -14,7 +14,7 @@ Every restore saves the current state first, so you can undo it.
 
 ```console
 pip install lupa==2.6
-python3 eval/demo.py
+python3 examples/demo.py
 ```
 
 It builds a small obby, deletes everything the way an agent might, and brings it back.
@@ -31,4 +31,4 @@ It builds a small obby, deletes everything the way an agent might, and brings it
 
 If you try it in Studio, tell us what happened in an [issue](https://github.com/pedroplmz/last-playable/issues), especially if it failed.
 
-[How we test](eval/README.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
+[Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)

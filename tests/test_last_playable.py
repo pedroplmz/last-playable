@@ -2,7 +2,7 @@
 
 The Luau module is executed as Lua 5.1 through lupa (pip install lupa). The exact chunk
 that command.py prints for execute_luau is what runs here. Without lupa the suite is
-skipped with a reason; .github/workflows/game001.yml installs it so CI always runs it.
+skipped; CI installs it so it always runs there.
 
     python -m unittest discover -s tests
 """
