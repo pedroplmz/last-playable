@@ -3,7 +3,7 @@ place files. Needs `lune` on PATH (or LUNE=/path/to/lune); CI installs a pinned,
 Lune 0.11.2. Without Lune the test is skipped with a reason.
 
 Lune is still not Roblox Studio: for example its Clone() copies instances whose Archivable is
-false, and it has no Terrain voxels. See eval/README.md.
+false, and it has no Terrain voxels.
 """
 import os
 from pathlib import Path
@@ -40,7 +40,7 @@ class LuneRoundTripTest(unittest.TestCase):
     def test_studio_scenario_place_in_lune(self):
         with tempfile.TemporaryDirectory() as tmp:
             Path(tmp, "build.luau").write_text(
-                (HERE.parent / "eval" / "scenarios" / "build_test_obby.luau").read_text(encoding="utf-8"),
+                (HERE / "lune" / "build_test_obby.luau").read_text(encoding="utf-8"),
                 encoding="utf-8")
             for name in ("save", "mark", "restore"):
                 Path(tmp, name + ".luau").write_text(command.chunk(name, None), encoding="utf-8")

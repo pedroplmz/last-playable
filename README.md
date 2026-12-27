@@ -1,81 +1,34 @@
 # last-playable
 
-**Never lose a working Roblox game to an AI edit.** An Agent Skill for Claude Code (Codex next)
-that checkpoints the whole game before risky changes, marks the versions that actually played,
-and puts the last playable game back in one step.
+An experiment: save a Roblox game before an AI agent changes it, mark the versions that actually played, and go back to the last good one.
 
-Status: prototype 0.1.0. Tested offline (mock and Lune); not yet tried in a real Roblox Studio session.
-
-## Why this, first
-
-Creators building games live with AI keep losing working games: in early December 2026 a
-Brazilian streamer's Claude-built battle royale was deleted on stream after a "remove the bad
-parts" request, and reaction videos about it passed 300K views. Roblox's official Studio agent
-plugin says not every change can be undone from Studio and advises saving or publishing a
-version by hand before bigger changes. None of the alternatives we checked (below) does this for
-you. Sources: `eval/creator-failures.md`.
-
-| Alternative | What it covers | Checkpoint / restore of the last playable game |
-|---|---|---|
-| Roblox Studio agent plugin (official, MIT) | MCP tools: edit, run Luau, playtest, screenshots | No. Advises manual "publish a version" |
-| RoClicks skills (MIT) | Pipeline, UI, VFX, building, trailers, music | No |
-| awesome-gamedev-agent-skills (Apache-2.0, 8.6k stars) | Engine skills for 12 engines, incl. Roblox | No |
-| Tencent Game-Creation-Agents (Apache-2.0) | Idea to verified Phaser browser game; needs paid OpenAI and Volcengine APIs | No; browser only |
-
-We reuse the official plugin for every Studio action and add only the missing piece.
-
-## Install
-
-1. Install Roblox's official plugin in your agent. In Claude Code, run `/plugin`, search for
-   "Roblox Studio" and install it. For Codex, run
-   `codex plugin marketplace add Roblox/roblox-studio-agent-plugin`. Then turn on
-   "Enable Studio as MCP server" in Studio's Assistant settings.
-2. From a clone of this repository, run `python3 install.py` for Claude Code, `python3 install.py --agent codex`
-   for Codex, or `--agent both`. Add `--project <your game folder>` to install for one project
-   only. `python3 install.py --uninstall` removes it. If you added files to the installed skill
-   folder, move them somewhere safe before updating or removing it. An install with `--force`
-   replaces the entire folder. Python 3.10+ must be on PATH.
-3. Start a new agent session and say "make me an obby". The skill saves before risky edits
-   and marks playable versions after clean playtests. Say "go back to the last version that
-   worked" to restore.
-
-`.claude-plugin/marketplace.json` is ready for when this folder becomes its own public repo, so
-`/plugin marketplace add <owner>/<repo>` can install it; that path is untested until then.
-
-The Codex path follows OpenAI's skill docs (`~/.agents/skills`) and has not been tried with
-Codex yet.
+**Not ready to rely on.** It passes offline tests, including saving and reopening real `.rbxl` files with [Lune](https://github.com/lune-org/lune). It has not been tried in a live Roblox Studio session. Keep saving versions in Studio.
 
 ## How it works
 
-`scripts/command.py <command>` prints `scripts/last_playable.luau` with one command call at the
-end. The agent passes it to the official `execute_luau` tool. Checkpoints are deep clones of
-the game's services stored in `ServerStorage.LastPlayableCheckpoints`, where scripts never run.
-Each save and restore sets a Studio undo waypoint, and every restore first saves the current
-state, so a restore can be undone too.
+It is an Agent Skill for Claude Code. Before a risky edit, the agent copies the game's services into a folder in ServerStorage, where scripts don't run. After a clean playtest it marks that copy as playable. When something breaks, you say "go back to the last version that worked".
 
-## Tests
+Every restore saves the current state first, so you can undo it.
 
-```sh
+## Try the offline demo
+
+```console
 pip install lupa==2.6
-python -m unittest discover -s tests
+python3 examples/demo.py
 ```
 
-An offline demo of the whole story (build, "delete the bad parts", diff, restore) runs the
-same way: `python3 eval/demo.py`.
+It builds a small obby, deletes everything the way an agent might, and brings it back.
 
-Two layers of tests run the exact chunk the agent would send to Studio:
+## Install in Claude Code
 
-- `test_last_playable.py`: as Lua 5.1 (lupa) against a small mock of the Roblox instance API,
-  for fast logic and edge-case tests.
-- `test_lune_roundtrip.py`: inside [Lune](https://github.com/lune-org/lune) 0.11.2, whose
-  Roblox instance model (rbx-dom) is the one Rojo and Lune use to read and write real place
-  files. It also saves the game to a real `.rbxl` and reloads it before restoring. Set
-  `LUNE=/path/to/lune` or put `lune` on PATH; CI installs it with a checksum.
+1. Install Roblox's official Studio plugin and turn on "Enable Studio as MCP server" in Studio's Assistant settings.
+2. From a clone of this repository, run `python3 install.py`. Python 3.10+ is required.
+3. Use a copy of your game, not the original.
 
-Neither is Roblox Studio. What
-the mock does not model, and how the real comparison will run, is in `eval/README.md`.
+`python3 install.py --uninstall` removes it. Codex support is written but untested.
 
-## Contributing
+## Help wanted
 
-One skill, one Luau file, one Python helper, one test file. Keep the Luau in the Lua 5.1 subset
-so the offline tests can run it. Add a failing test before a fix.
+If you try it in Studio, tell us what happened in an [issue](https://github.com/pedroplmz/last-playable/issues), especially if it failed.
+
+[Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)

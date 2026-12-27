@@ -5,7 +5,7 @@
     {
       "name": "last-playable",
       "source": "./",
-      "description": "Never lose a working Roblox game to an AI edit: checkpoint, mark playable, restore in one step."
+      "description": "Experimental: checkpoint, mark playable, restore. Not yet tested in live Roblox Studio."
     }
   ]
 }

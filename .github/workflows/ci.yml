@@ -34,4 +34,4 @@ jobs:
           unzip -q /tmp/lune.zip -d /tmp/lune
           echo "LUNE=/tmp/lune/lune" >> "$GITHUB_ENV"
       - run: python -B -m unittest discover -s tests -v
-      - run: python -B eval/demo.py
+      - run: python -B examples/demo.py

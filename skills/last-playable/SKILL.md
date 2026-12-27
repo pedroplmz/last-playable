@@ -6,7 +6,7 @@ description: Use when building or editing a Roblox game in Roblox Studio through
 # Last playable
 
 Keep a working copy of the game you can always go back to. Roblox Studio cannot undo every
-change an agent makes, and creators have lost whole games to one "delete the bad parts" request.
+change an agent makes, so one broad request can cost someone their game.
 This skill makes that recoverable in one step.
 
 You need the official Roblox Studio MCP server (the "Roblox Studio" plugin, with "Enable Studio

@@ -5,7 +5,7 @@
 --   * Setting Parent moves an instance; GetChildren() keeps insertion order.
 --   * Clone() remaps reference properties (Part0, Value, ...) that point inside the cloned
 --     subtree to the matching copy; references to anything outside stay as they were.
--- It is not Roblox. Behaviour it does not model is listed in eval/README.md.
+-- It is not Roblox. Real Clone() details, Terrain limits and Team Create are not modelled.
 
 local Mock = {}
 local Props = {}
